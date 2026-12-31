@@ -1,0 +1,90 @@
+# How to Run Planning in Simulation
+
+**Before you start**, complete the [General Setup checklist](/eve/general_setup).
+
+This walkthrough runs Eve’s planner and controller in CARLA’s Town10HD world. CARLA supplies simulated sensor data and object detections, so you can leave perception off. Use three terminals on the same machine, each starting in the `wato_monorepo` root.
+
+## 1. Match the map to the simulator
+
+Download `Town10HD.osm` from the [CARLA Lanelet2 maps](https://bitbucket.org/carla-simulator/autoware-contents/src/master/maps/vector_maps/lanelet2/) or the [team maps folder](https://drive.google.com/drive/folders/19dYQiaLV9ZQ7KtriXxWlO38N4E2GCZSF). Save it as `maps/osm/Town10HD.osm` in the repository. Check the filename and capitalization in terminal 1.
+
+```bash
+ls -lh maps/osm/Town10HD.osm
+```
+
+CARLA supplies the simulated world. World modeling reads the lane geometry from this file through the container’s mounted maps directory.
+
+## 2. Start CARLA in terminal 1
+
+Set this line in `watod-config.local.sh`, keeping your other local settings. The `:dev` suffix lets you build and launch world modeling and action manually.
+
+```bash
+export ACTIVE_MODULES="action:dev world_modeling:dev simulation"
+```
+
+Build the images and start the containers. The first build can take a while.
+
+```bash
+./watod build
+./watod up
+```
+
+Wait for CARLA and its ROS 2 bridge to start. Leave this terminal open. Connect Foxglove to the WebSocket URL printed by `watod` and check that `/ego/odom` is updating. The [simulation guide](https://github.com/WATonomous/wato_monorepo/blob/main/src/simulation/SIMULATION_README.md#visualization) explains how to import the CARLA layout.
+
+## 3. Start world modeling in terminal 2
+
+Open a shell in the world modeling container.
+
+```bash
+./watod -t world_modeling_bringup_dev
+```
+
+Inside the container, build and launch the stack. Select Town10HD explicitly because the [world modeling launch file](https://github.com/WATonomous/wato_monorepo/blob/main/src/world_modeling/world_modeling_bringup/launch/world_modeling_sim.launch.yaml) defaults to the oval. With `use_eidos:=false`, the stack uses simulation data for localization.
+
+```bash
+colcon build --packages-up-to world_modeling_bringup && source install/setup.bash
+ros2 launch world_modeling_bringup world_modeling_sim.launch.yaml use_eidos:=false map:=town10hd
+```
+
+Leave the launch process running. Check that the map aligns with the simulated vehicle in Foxglove and that `/world_modeling/lanelet/lanelet_ahead` has data.
+
+## 4. Start planning in terminal 3
+
+Open a shell in the action container.
+
+```bash
+./watod -t action_bringup_dev
+```
+
+Inside the container, build and launch the lattice planner, trajectory planner, and MPC controller.
+
+```bash
+colcon build --packages-up-to action_bringup && source install/setup.bash
+ros2 launch action_bringup action_sim.launch.yaml
+```
+
+## 5. Verify the planner output
+
+In Foxglove, follow the [action stack’s topics](https://github.com/WATonomous/wato_monorepo/blob/main/src/action/action_bringup/launch/action_sim.launch.yaml) in order.
+
+| Topic | What to check |
+| --- | --- |
+| `/action/lattice_planning/path` | The planned path follows the simulated lane. |
+| `/action/trajectory_planning/trajectory` | The trajectory updates as the scene changes. |
+| `/carla/ackermann_control/command` | The controller publishes steering and speed commands. |
+
+If the path is missing, check the map alignment and lane data in step 3. If commands arrive but the simulated car stays still, check the [CARLA control mode](https://github.com/WATonomous/wato_monorepo/blob/main/src/simulation/SIMULATION_README.md#workflow).
+
+## If Foxglove disconnects on WATcloud
+
+On your local computer, replace `REMOTE_PORT` with the Foxglove bridge port from terminal 1 and `asd-dev-session` with your SSH host alias.
+
+```bash
+ssh -N -L 8765:localhost:REMOTE_PORT asd-dev-session
+```
+
+Keep the tunnel open and connect Foxglove to `ws://localhost:8765`.
+
+## Stop the simulation
+
+Press Ctrl+C in the action and world modeling terminals. From the repository root on the host, run `./watod down`.

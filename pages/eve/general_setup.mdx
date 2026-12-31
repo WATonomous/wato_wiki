@@ -1,0 +1,25 @@
+# General Setup
+
+Use this checklist before contributing to [Eve’s software stack](https://github.com/WATonomous/wato_monorepo). Run the commands on the machine where you’ll develop, whether that’s your computer or a WATcloud session.
+
+## Prepare your workspace
+
+- [ ] Check the [README prerequisites](https://github.com/WATonomous/wato_monorepo/blob/main/README.md#prerequisite-installation) for your platform. Install Git, Docker and the Docker Compose plugin.
+- [ ] Run `docker info` and `docker compose version`. Both should succeed from your development account.
+- [ ] Clone the repository if you haven’t already. Open each new terminal in the repository root.
+
+```bash
+git clone https://github.com/WATonomous/wato_monorepo.git
+cd wato_monorepo
+```
+
+- [ ] Run `./watod --help`. This script manages the containers that provide ROS 2 and the build tools.
+- [ ] Run `touch watod-config.local.sh` to create your local configuration. Keep personal settings here. The tracked `watod-config.sh` lists the available options.
+- [ ] On WATcloud, add `export WATCLOUD_MODE="true"` to the local file. On an NVIDIA machine, follow the [developer guide](https://github.com/WATonomous/wato_monorepo/blob/main/DEVELOPING.md#usage) to set `CUDASM` before building.
+- [ ] Check the [large file list](https://github.com/WATonomous/wato_monorepo/blob/main/README.md#large-file-storage) for maps, weights or recordings your task needs. Confirm you can access any required team files.
+
+## Before your first contribution
+
+- [ ] Confirm you can push a feature branch to the repository or a fork.
+- [ ] Follow the [pre-commit instructions](https://github.com/WATonomous/wato_monorepo/blob/main/DEVELOPING.md#pre-commit) to install the linting tools. Run `pre-commit install` and `pre-commit run --all-files` from the repository root.
+- [ ] Choose a [How To guide](/eve/how_to) and verify the relevant modules work before making changes. Run [the module tests](https://github.com/WATonomous/wato_monorepo/blob/main/DEVELOPING.md#testing) before opening a pull request.
