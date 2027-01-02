@@ -13,6 +13,7 @@ With the full humanoid assembled in F26, W27 is about deployment. Pioneer should
 	- Manipulation policies deployed on the real arm
 
 2. **Embedded / Firmware**
+	- Reliable interfacing across the system (MIT control mode + CAN FD)
 	- 22DOF hand powered and functional
 	- Full bringup on hands, legs, and full body
 	- Telemetry dashboard
@@ -81,7 +82,18 @@ With the full humanoid assembled in F26, W27 is about deployment. Pioneer should
 
 #### Embedded / Firmware
 
-1. **22DOF hand powered and functional**
+1. **Reliable interfacing across the system (MIT control mode + CAN FD)**
+
+| Score | Criteria |
+|-------|----------|
+| 10/10 | System-wide interfacing reliable end-to-end, using MIT control mode over CAN FD |
+| 7/10  | Interfacing working on MIT control mode + CAN FD, with occasional issues |
+| 5/10  | Partial interfacing implemented (MIT control mode or CAN FD, not both) |
+| 0/10  | No progress |
+
+**Minimum Requirements:** Basic interfacing functional for core components using MIT control mode over CAN FD
+
+2. **22DOF hand powered and functional**
 
 | Score | Criteria |
 |-------|----------|
@@ -91,7 +103,7 @@ With the full humanoid assembled in F26, W27 is about deployment. Pioneer should
 
 **Minimum Requirements:** Hand powers on with basic joint movement
 
-2. **Full bringup on hands, legs, and full body**
+3. **Full bringup on hands, legs, and full body**
 
 | Score | Criteria |
 |-------|----------|
@@ -102,7 +114,7 @@ With the full humanoid assembled in F26, W27 is about deployment. Pioneer should
 
 **Minimum Requirements:** Bringup complete on hands and legs
 
-3. **Telemetry dashboard**
+4. **Telemetry dashboard**
 
 | Score | Criteria |
 |-------|----------|
@@ -215,6 +227,7 @@ With the full humanoid assembled in F26, W27 is about deployment. Pioneer should
 | UMI / handheld data collector complete | Handheld data collector complete and used to collect manipulation training data |  |
 | Leader arm complete and collecting data | Leader arm complete and used to collect demonstration data on the real arm |  |
 | Manipulation policies deployed on the real arm | Manipulation policy trained on our collected data and completing its task reliably on the real arm |  |
+| Reliable interfacing across the system (MIT control mode + CAN FD) | System-wide interfacing reliable end-to-end, using MIT control mode over CAN FD |  |
 | 22DOF hand powered and functional | 22DOF hand fully powered and functional |  |
 | Full bringup on hands, legs, and full body | Full bringup complete on hands, legs, and full body |  |
 | Telemetry dashboard | Telemetry dashboard live, displaying system-wide data (CAN, sensors, IMU, etc.) |  |
